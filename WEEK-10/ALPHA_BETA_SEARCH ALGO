@@ -1,0 +1,59 @@
+# Alpha-Beta Pruning (Week 10)
+# Tree from the notes:
+#            MAX
+#        /         \
+#      MIN         MIN
+#     /   \       /   \
+#   MAX   MAX   MAX   MAX
+#  10 9  14 18  5 4  50 3
+
+import math
+
+tree = [
+    [[10, 9], [14, 18]],
+    [[5, 4], [50, 3]],
+]
+
+
+def max_value(node, alpha, beta):
+    if isinstance(node, int):          # terminal test -> utility
+        print("Visited leaf:", node)
+        return node
+    v = -math.inf
+    for i, child in enumerate(node):
+        v = max(v, min_value(child, alpha, beta))
+        if v >= beta:                  # MIN above will never allow this
+            print("  Pruned at MAX: skipped", node[i + 1:])
+            return v
+        alpha = max(alpha, v)
+    return v
+
+
+def min_value(node, alpha, beta):
+    if isinstance(node, int):          # terminal test -> utility
+        print("Visited leaf:", node)
+        return node
+    v = math.inf
+    for i, child in enumerate(node):
+        v = min(v, max_value(child, alpha, beta))
+        if v <= alpha:                 # MAX above already has better
+            print("  Pruned at MIN: skipped", node[i + 1:])
+            return v
+        beta = min(beta, v)
+    return v
+
+
+def alpha_beta_search(state):
+    return max_value(state, -math.inf, math.inf)
+
+
+print("Best value for MAX:", alpha_beta_search(tree))
+
+
+
+
+
+
+
+
+
